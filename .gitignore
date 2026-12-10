@@ -1,0 +1,16 @@
+# Secrets & personal config
+.env
+.env.*
+*secret*
+*token*
+*oauth*
+*creds*
+*.pem
+*.key
+
+# OS / IDE / temp
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.lock

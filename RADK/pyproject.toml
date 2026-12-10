@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "radk"
+version = "0.1.0"
+description = "Roblox Agent Development Kit: Studio playtest harness, Blender asset pipeline, and Three.js interactive viewer."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.20.0",
+    "pillow>=10.0.0",
+    "pydantic>=2.0.0",
+    "numpy>=1.26.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["packages"]
+namespaces = false
+
+[tool.setuptools.package-data]
+radk_viewer = ["ui/dist/app.html", "ui/THIRD_PARTY_NOTICES.txt"]

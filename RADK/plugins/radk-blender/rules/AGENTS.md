@@ -1,0 +1,22 @@
+# RADK Blender Rules
+
+## Default Reference-Driven Workflow
+- **Reference-driven modeling is the default workflow** for all new asset categories: **Reference -> Shape decomposition -> Blockout -> Modeling -> Render -> Visual review -> Fix -> Re-render**.
+- Automatically find/generate suitable references or use provided concept sheets efficiently before modeling; never commit copyrighted third-party references to the public repository without permission (keep local references in gitignored `evidence/` or `references_local/`).
+- **Prototype before batch**: build one prototype first, compare its renders against the reference, and refine geometry, construction, proportions, and materials before batch production.
+- Reuse approved design references and modular components across related assets.
+
+## Technical QA vs Artistic QA & Studio Verification
+- Never confuse technical correctness with artistic quality; passing geometry checks alone NEVER qualifies an asset as production-ready.
+- Never treat automated geometry checks as a substitute for visual inspection; render and inspect every asset from multiple angles (`read_file` on contact sheets).
+- **Present reference and 4-angle renders separately**: When reporting or displaying visual evidence in chat or artifacts, always show the reference image and the 4-angle asset contact sheet as separate images — never merge/stitch two differently sized images together, as this shrinks the 4-angle asset views and makes them hard to inspect.
+- Check geometry, clipping/buried parts, z-fighting, disconnected components, proportions, materials, colors, silhouette, and functional design.
+- **Verify material appearance in Roblox Studio, not only Blender** (check `SurfaceAppearance`, `TextureID`, and `Color` via Studio `screen_capture`).
+- Replace blanket overlap exemptions with explicit, localized pairwise intentional-contact rules (`radk_allowed_contacts`).
+- Automatically fix detected technical or artistic defects within scope and re-render until quality is acceptable; never ask for permission to fix ordinary defects.
+- If defects remain unresolved, mark the asset as `FAIL`, never `PASS`.
+
+## Roblox Asset Budgets & Studio Safety
+- Keep each exported mesh under `10,000` triangles (`4,000` recommended), `<= 20 MB` GLB/FBX, with valid `TEXCOORD_0` UVs and a simplified `Collision` proxy.
+- Verify Studio imports only in an isolated test place (`game.PlaceId == 0`); never modify production places (`game.PlaceId ~= 0`).
+- Use `Roblox_Studio` MCP and `radk-blender-mcp` exclusively.

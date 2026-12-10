@@ -1,0 +1,13 @@
+{
+  "name": "radk-core",
+  "displayName": "RADK Core",
+  "description": "Roblox Autonomous Development Kit core plugin: Studio safety rules, concurrency lock hooks, deterministic playtesting, bounded evidence collection, and specialized subagents.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Run a deterministic playtest in the isolated test place and collect bounded evidence",
+    "Check Roblox Studio state and acquire the concurrency lock before editing",
+    "Summarize and deduplicate the latest Studio console output"
+  ],
+  "disabled": false
+}

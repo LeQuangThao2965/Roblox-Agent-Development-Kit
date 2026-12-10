@@ -1,0 +1,12 @@
+{
+  "name": "radk-viewer",
+  "displayName": "RADK Viewer",
+  "version": "0.1.0",
+  "description": "Interactive Three.js GLB viewer, Reference vs 3D & Before/After comparison, and Roblox Studio playtest evidence MCP App.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open RADK Viewer to inspect the latest 3D assets and playtest evidence",
+    "Preview stylized_crate in the interactive Three.js GLB viewer",
+    "Show the latest Roblox Studio playtest report with screenshots and console logs"
+  ]
+}

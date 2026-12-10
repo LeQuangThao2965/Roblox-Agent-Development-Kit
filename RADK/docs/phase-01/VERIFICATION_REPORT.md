@@ -1,0 +1,15 @@
+# RADK Phase 01 â€” Verification Report (Final Acceptance)
+
+| Check | Status | Observed Evidence |
+| --- | --- | --- |
+| Manifest & Schema (`validate_plugin.py`) | **PASS** | `{"ok": true, "errors": [], "warnings": []}` |
+| Unit Tests (`test_phase01_unit.py`) | **PASS** | 4/4 passed: `validate_plugin`, `studio_lock` (mutual exclusion, timeout, re-entrancy, `pid=0` call lock, dead-PID `999999` recovery), `studio_lock_hook` (`PreToolUse`/`PostToolUse`/`Stop`, camelCase + PascalCase), `console_dedup` (120 raw -> 50 bounded, `Error`/`Warn` first). |
+| Install (`install.ps1`) | **PASS** | Installed in-place to `<USER_HOME>\.gemini\config\plugins\radk-core` with completeness verification for all 3 skills, 4 agents, `rules\AGENTS.md`, `hooks.json`, and `hooks\studio_lock_hook.py`. |
+| LS Plugin Discovery (`GetAllPlugins`) | **PASS** | Discovered `radk-core` (`disabled: false`), 3 skills (`radk-evidence`, `radk-playtest`, `radk-studio-ops`), 4 agents (`radk-coder` `INHERIT`, `radk-playtester` `FLASH`, `radk-researcher` `FLASH`, `radk-reviewer` `PRO`), `rules/AGENTS.md`, `hooks.json`. |
+| Health Check (`doctor.ps1`) | **PASS** | 8/8 checks passed (`RADK Root`, `Python 3.14.3`, `Python Deps`, `Plugin Manifest & Schema`, `Installed Plugin` completeness, `Locks Dir`, `Zero Ropilot Refs`, `LS Plugin Discovery`). |
+| Hooks (`radk-studio-lock`) | **PASS** | Live `PreToolUse` hook actively blocked conflicting owner (`radk-phase01-acceptance` vs conversationId) and auto-acquired/released `playtest` lock around `start_stop_play`. CLI smoke test (`PreToolUse` allow -> deny -> `PostToolUse` -> `Stop`) also passed. |
+| CLI Lock, Timeout & Recovery (`studio_lock.py`) | **PASS** | Verified `acquire` (`worker-A`), `timeout` (`0.5s`, `worker-B` -> `locked`), `release`, dead-PID (`999999`) `recover`, and clean `status` (`locks: []`). |
+| Custom Subagents (4/4) | **PASS** | `radk-researcher` (`flash`), `radk-coder` (`inherit`), `radk-playtester` (`flash`, confirmed `Roblox_Studio` MCP access), and `radk-reviewer` (`pro`) all invoked and completed. |
+| Isolated Real-Input Playtest (`radk_playtest_sandbox.rbxlx`) | **PASS** | `studio_id=<LOCAL_SANDBOX_SESSION>` (`PlaceId=0`). Real input via `character_navigation` + `user_keyboard_input` (`W`, `E`) activated `RADK_TargetPad` (`ProximityPrompt`). Client & Server assertions both confirmed `activated=true`, `padColorRGB=[0,255,255]`, `distanceStuds=5.07`, console `[RADK_TEST] PAD_ACTIVATED by <TEST_PLAYER>`, clean return to `Edit` mode, and `locks: []`. |
+| Evidence Bundle & Visual Inspection | **PASS** | Archived under `<RADK_ROOT>\evidence\phase01-acceptance\` (`result.json`, `console_summary.json`, `RADK_Start.jpg`, `RADK_AfterInput.jpg`). Both screenshots inspected via `read_file`. |
+| Uninstall (`uninstall.ps1`) | **PARTIAL** | Blocked by Windows file lock (`being used by another process`) while Antigravity LS actively watches `<USER_HOME>\.gemini\config\plugins\radk-core`. Source in `<RADK_ROOT>\` preserved; use `[radk-core](customization://radk-core)` UI while Antigravity is running. |

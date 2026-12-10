@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "radk-viewer-mcp": {
+      "command": "python",
+      "args": [
+        "server/mcp_entry.py"
+      ]
+    }
+  }
+}

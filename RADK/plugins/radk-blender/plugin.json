@@ -1,0 +1,12 @@
+{
+  "name": "radk-blender",
+  "displayName": "RADK Blender",
+  "version": "0.1.0",
+  "description": "Stylized Roblox 3D asset pipeline using headless Blender bpy/bmesh, multi-angle EEVEE QA, automatic defect repair, and GLB/FBX export.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Build a stylized Roblox crate in Blender, render 4 angles, auto-fix defects, and export GLB/FBX",
+    "Inspect an exported GLB/FBX against Roblox Studio triangle, UV, and stud-scale budgets",
+    "Run the Build -> Render -> Inspect -> Fix -> Re-render QA pipeline on stylized_street_lamp"
+  ]
+}

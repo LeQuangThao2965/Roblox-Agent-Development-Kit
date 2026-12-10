@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "radk-blender-mcp": {
+      "type": "local",
+      "command": ["python", "-m", "radk_blender.mcp_server"],
+      "environment": {
+        "PYTHONPATH": "/path/to/RADK/packages",
+        "RADK_ROOT": "/path/to/RADK"
+      },
+      "enabled": true
+    },
+    "radk-viewer-mcp": {
+      "type": "local",
+      "command": ["python", "-m", "radk_viewer.mcp_server"],
+      "environment": {
+        "PYTHONPATH": "/path/to/RADK/packages",
+        "RADK_ROOT": "/path/to/RADK"
+      },
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "radk-studio-lock": {
+    "PreToolUse": [
+      {
+        "matcher": "call_mcp_tool|mcp_tool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks\\studio_lock_hook.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "call_mcp_tool|mcp_tool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks\\studio_lock_hook.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python hooks\\studio_lock_hook.py",
+        "timeout": 15
+      }
+    ]
+  }
+}

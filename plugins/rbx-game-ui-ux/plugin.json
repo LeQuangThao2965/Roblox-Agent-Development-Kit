@@ -1,0 +1,12 @@
+{
+  "name": "rbx-game-ui-ux",
+  "displayName": "Roblox Game UI & UX",
+  "version": "0.1.0",
+  "description": "Modern Roblox ScreenGui HUD architecture, responsive UIScale & PreferredInput layouts, spring button/cooldown motion, and 3D BillboardGui rules.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Design a battlegrounds skill hotbar with cooldown sweep and child-UIScale tactile bounce",
+    "Build a dual-layer health and ultimate bar with ghost damage trail",
+    "Create a responsive modal using CanvasGroup and UserInputService.PreferredInput"
+  ]
+}

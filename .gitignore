@@ -14,3 +14,6 @@ Thumbs.db
 *.log
 *.tmp
 *.lock
+
+# Local UI reference screenshots (rebuilt by scripts/install_plugins.ps1)
+plugins/rbx-game-ui-ux/References/*/*.png

@@ -151,6 +151,13 @@ def verify_glb(glb_path: Path, fbx_path: Path | None = None) -> dict[str, Any]:
         errors.append(f"Cannot measure GLB scene: {exc}")
         bounds_m = [0.0, 0.0, 0.0]
     bounds_studs = [round(v / STUD_TO_METERS, 3) for v in bounds_m]
+    avatar_scale = {
+        "rig_type": "Blocky_2012_R6",
+        "rig_studs": [4.0, 5.0, 1.0],
+        "width_vs_avatar": round(bounds_studs[0] / 4.0, 2),
+        "height_vs_avatar": round(bounds_studs[1] / 5.0, 2),
+        "depth_vs_avatar": round(bounds_studs[2] / 1.0, 2),
+    }
 
     mat_reports = []
     for mat in materials:
@@ -184,6 +191,7 @@ def verify_glb(glb_path: Path, fbx_path: Path | None = None) -> dict[str, Any]:
         "embedded_images": len(images),
         "bounds_m": bounds_m,
         "bounds_studs": bounds_studs,
+        "avatar_scale": avatar_scale,
         "fbx_ok": fbx_ok,
         "errors": errors,
         "warnings": warnings,

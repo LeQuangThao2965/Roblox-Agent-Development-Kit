@@ -11,7 +11,7 @@ sys.path.insert(0, str(RADK_ROOT / "core"))
 sys.path.insert(0, str(RADK_ROOT / "packages"))
 
 import validate_plugin  # noqa: E402
-from radk_blender import blender_runner, glb_verifier, mcp_server  # noqa: E402
+from radk_blender import blender_runner, glb_verifier, mcp_server, studio_import_verify  # noqa: E402
 
 
 class TestPhase02(unittest.TestCase):
@@ -30,6 +30,7 @@ class TestPhase02(unittest.TestCase):
             "blender_render_views",
             "blender_inspect_and_fix",
             "blender_export_roblox",
+            "blender_build_studio_scale_check",
             "blender_run_pipeline",
         }
         self.assertTrue(expected.issubset(names))
@@ -62,6 +63,29 @@ class TestPhase02(unittest.TestCase):
                 self.assertEqual(data["status"], "PASS")
                 self.assertGreater(len(data["qa"]["before_defects"]), 0)
                 self.assertEqual(data["qa"]["after_defects"], [])
+
+    def test_studio_scale_check_with_blocky_rig(self) -> None:
+        metrics = studio_import_verify.compute_avatar_scale_metrics([4.0, 10.0, 2.0])
+        self.assertEqual(metrics["rig_type"], "Blocky_2012_R6")
+        self.assertEqual(metrics["rig_reference_studs"], [4.0, 5.0, 1.0])
+        self.assertEqual(metrics["height_vs_rig"], 2.0)
+
+        glb = RADK_ROOT / "evidence" / "phase02-acceptance" / "stylized_crate" / "exports" / "stylized_crate.glb"
+        if glb.exists():
+            info = glb_verifier.verify_glb(glb)
+            self.assertIn("avatar_scale", info)
+            self.assertEqual(info["avatar_scale"]["rig_studs"], [4.0, 5.0, 1.0])
+
+            luau = studio_import_verify.build_studio_verify_luau(glb)
+            self.assertIn("CreateHumanoidModelFromDescriptionAsync", luau)
+            self.assertIn("Enum.HumanoidRigType.R6", luau)
+            self.assertIn("RADK_BlockyScaleRig_2012", luau)
+            self.assertIn("cameraFraming", luau)
+            self.assertIn("PlaceId == 0", luau)
+
+            cleanup = studio_import_verify.build_studio_cleanup_luau("stylized_crate")
+            self.assertIn("RADK_BlockyScaleRig_2012", cleanup)
+            self.assertIn("RADK_ImportVerify_stylized_crate", cleanup)
 
 
 if __name__ == "__main__":

@@ -45,11 +45,28 @@ def install(root: Path = ROOT) -> int:
     sections.append(END)
 
     target = root / ".agents" / "skills"
+    skill_sources: list[Path] = [root / "plugins" / plugin for plugin in PLUGINS]
+    sibling_plugins = root.parent / "plugins"
+    for extra in ("rbx-combat-animation", "rbx-game-ui-ux"):
+        extra_dir = sibling_plugins / extra
+        if extra_dir.is_dir():
+            skill_sources.append(extra_dir)
+
+    seen_skills: set[str] = set()
     count = 0
-    for plugin in PLUGINS:
-        for skill in sorted((root / "plugins" / plugin / "skills").iterdir()):
+    for plugin_dir in skill_sources:
+        skills_root = plugin_dir / "skills"
+        if not skills_root.is_dir():
+            continue
+        for skill in sorted(skills_root.iterdir()):
             if (skill / "SKILL.md").is_file():
-                shutil.copytree(skill, target / skill.name, dirs_exist_ok=True)
+                if skill.name in seen_skills:
+                    raise ValueError(f"Duplicate skill name detected: {skill.name}")
+                seen_skills.add(skill.name)
+                dest = target / skill.name
+                if dest.exists():
+                    shutil.rmtree(dest)
+                shutil.copytree(skill, dest)
                 count += 1
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text("\n\n".join(filter(None, (existing.strip(), "\n".join(sections)))) + "\n", encoding="utf-8")

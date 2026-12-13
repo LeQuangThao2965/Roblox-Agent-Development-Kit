@@ -581,7 +581,7 @@ local activated = pad:WaitForChild("Activated")
 prompt.Triggered:Connect(function(player)
 	activated.Value = true
 	pad.Color = Color3.fromRGB(0, 255, 255)
-	print("[RADK_TEST] PAD_ACTIVATED")
+	print("[RADK_TEST] PAD_ACTIVATED by " .. player.Name)
 end)
 ]]></ProtectedString>
 					<bool name="Disabled">false</bool>
@@ -722,27 +722,27 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 		<Item class="Camera" referent="RBX7DB6714B8CB74498B8267E440C162A29">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>21.1840057</X>
-					<Y>79.0701752</Y>
-					<Z>61.0175247</Z>
-					<R00>1</R00>
-					<R01>0</R01>
-					<R02>-0</R02>
-					<R10>-0</R10>
-					<R11>0.780868948</R11>
-					<R12>0.624694943</R12>
-					<R20>0</R20>
-					<R21>-0.624694943</R21>
-					<R22>0.780868948</R22>
+					<X>11.3103962</X>
+					<Y>11.4639244</Y>
+					<Z>-37.4579163</Z>
+					<R00>-0.926419437</R00>
+					<R01>-0.164969563</R01>
+					<R02>0.338426143</R02>
+					<R10>-1.4901163e-08</R10>
+					<R11>0.898890257</R11>
+					<R12>0.43817389</R12>
+					<R20>-0.376493335</R20>
+					<R21>0.405932814</R21>
+					<R22>-0.832749248</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>21.1840057</X>
-					<Y>59.070179</Y>
-					<Z>36.0175209</Z>
+					<X>5.94671822</X>
+					<Y>4.51935577</Y>
+					<Z>-24.2597675</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>

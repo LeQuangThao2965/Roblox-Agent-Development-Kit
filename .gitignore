@@ -17,3 +17,6 @@ Thumbs.db
 
 # Local UI reference screenshots (rebuilt by scripts/install_plugins.ps1)
 plugins/rbx-game-ui-ux/References/*/*.png
+
+# Generated local plugin marketplaces (contain machine-specific paths)
+integrations/claude/.local-marketplace/

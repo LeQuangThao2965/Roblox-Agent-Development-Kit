@@ -17,6 +17,7 @@ third_party_refs/
 .radk_root
 /.codex/config.toml
 /.agents/skills/
+/integrations/codex/.local-marketplace/
 .env
 .env.*
 *secret*

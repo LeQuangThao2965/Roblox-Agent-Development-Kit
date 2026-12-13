@@ -12,6 +12,18 @@ RADK combines isolated Roblox Studio playtests, a headless Blender asset pipelin
 
 ## Install in Codex
 
+To install RADK as a desktop plugin, run these commands from the RADK directory after creating the virtual environment and installing `requirements.txt`.
+
+```powershell
+.\.venv\Scripts\python.exe integrations\codex\package_plugin.py
+codex plugin marketplace add ./integrations/codex/.local-marketplace
+codex plugin add radk@radk-local
+```
+
+Reopen the desktop app if the Plugins tab still shows the previous catalog. The native plugin bundles the RADK skills and launches both MCP servers from this checkout. Keep the checkout and its virtual environment available on this machine.
+
+### Project-local setup
+
 From the repository root, run the following in PowerShell.
 
 ```powershell

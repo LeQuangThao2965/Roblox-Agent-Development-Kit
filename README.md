@@ -1,6 +1,6 @@
 # Roblox Agent Development Kit (RADK) & Game Plugins
 
-Portable 5-plugin toolkit for AI-assisted Roblox development across **Antigravity**, **Codex**, and **OpenCode**:
+Portable 5-plugin toolkit for AI-assisted Roblox development across **Antigravity**, **Codex**, **Claude Code**, and **OpenCode**:
 
 | Plugin | Purpose |
 | :--- | :--- |
@@ -14,25 +14,62 @@ Portable 5-plugin toolkit for AI-assisted Roblox development across **Antigravit
 
 ## Ask Your AI Agent to Install Automatically
 
-After cloning this repo, open the folder in **Antigravity** or **Codex** and paste:
+After cloning this repo, open the folder in **Antigravity**, **Codex**, **Claude Code**, or **OpenCode** and paste:
 
-> Check Python 3.11+ and Blender 5.x+, then run `powershell -ExecutionPolicy Bypass -File .\scripts\install_all.ps1` (which checks/installs `RADK\requirements.txt`, builds the 35 UI reference images, installs all 5 Antigravity plugins + 13 Codex skills without duplicates, and runs `doctor`). Confirm everything passes.
+> Check Python 3.11+ and Blender 5.x+, install `RADK\requirements.txt` (`mcp>=1.20.0,<2`), and populate the 35 UI reference images (`plugins\rbx-game-ui-ux\scripts\build_ui_references.py --skip-existing`). Then install these as **native plugins/skills + live MCP servers for the exact AI app you are running in** (Antigravity: `.\scripts\install_all.ps1`; Codex: `package_plugin.py` + `codex plugin marketplace add` + `codex plugin add` for `radk`, `rbx-combat-animation`, `rbx-game-ui-ux`; Claude Code: `package_claude_marketplace.py` + `claude plugin marketplace add` + `claude plugin install`; OpenCode: `install_opencode.py --scope global`), avoid duplicate installs, and verify that both skills and MCP servers are active.
 
 ---
 
-## One-Command / Double-Click Setup
+## App-Specific Native Setup
 
-- **Double-click** `setup.bat` in the repo root, **or** run in PowerShell:
+### 1. Antigravity (5 Native Plugins + MCP)
+**Double-click** `setup.bat` in the repo root, **or** run in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install_all.ps1
 ```
 
-`install_all.ps1` is idempotent and version-safe: it skips `pip` packages already installed at compatible versions, cleans stale files, prevents duplicate plugin/skill entries, populates `plugins/rbx-game-ui-ux/References/` (7 themes, 35 PNGs), and runs `doctor`.
+Installs all 5 native Antigravity plugins into `%USERPROFILE%\.gemini\config\plugins\`, populates the 35 UI reference PNGs, verifies `mcp>=1.20.0,<2` without duplicate installs, and runs `doctor`.
+*(Optional flags: `-Suite radk`, `-Suite extras`, `-SkipPip`, `-SkipCodex`.)*
 
-Optional flags:
-- `-Suite radk` (install only the 3 RADK plugins) or `-Suite extras` (only `rbx-combat-animation` + `rbx-game-ui-ux`)
-- `-SkipPip` / `-SkipCodex`
+### 2. OpenAI Codex (3 Native Plugins in Settings -> Plugins + 13 Skills + 2 MCPs)
+First ensure Python 3.11+ and `RADK\requirements.txt` are installed (or run `.\scripts\install_all.ps1 -SkipCodex`), then build the local Codex marketplace and install all 3 plugins:
+
+```powershell
+python .\RADK\integrations\codex\package_plugin.py
+codex plugin marketplace add .\RADK\integrations\codex\.local-marketplace
+codex plugin add radk@radk-local
+codex plugin add rbx-combat-animation@radk-local
+codex plugin add rbx-game-ui-ux@radk-local
+```
+
+Reopen Codex if the **Settings -> Plugins** tab still shows the previous catalog.
+*(Fallback for project-only skills/MCP without the Plugins tab: `python .\RADK\integrations\codex\install.py`.)*
+
+### 3. Claude Code (3 Native Plugins + 13 Skills + 6 Agents + 2 MCPs)
+Build the local Claude Code marketplace and install all 3 plugins:
+
+```powershell
+python .\scripts\package_claude_marketplace.py
+claude plugin marketplace add ./integrations/claude/.local-marketplace
+claude plugin install radk@radk-local
+claude plugin install rbx-combat-animation@radk-local
+claude plugin install rbx-game-ui-ux@radk-local
+```
+
+### 4. OpenCode (13 Native Skills + 2 Local MCPs)
+Merge `radk-blender-mcp` and `radk-viewer-mcp` into `opencode.json` and install all 13 skills (plus `References/`):
+
+```powershell
+python .\scripts\install_opencode.py --scope global
+opencode mcp list
+```
+
+Use `--scope project --target-dir <your-project>` for per-project setup, and launch the local Web Viewer fallback when needed:
+```powershell
+$env:PYTHONPATH = Join-Path $PWD "RADK\packages"
+python -m radk_viewer.web_fallback --port 18765
+```
 
 ---
 
@@ -49,14 +86,14 @@ Optional flags:
 
 ## Python Dependencies
 
-Installed automatically by `setup.bat` / `install_all.ps1`, or manually via:
+Install all at once from the repo root:
 
 ```powershell
 pip install -r RADK\requirements.txt
 ```
 
 Individual packages:
-- **`mcp>=1.20.0`** — `pip install "mcp>=1.20.0"`
+- **`mcp>=1.20.0,<2`** — `pip install "mcp>=1.20.0,<2"`
 - **`pillow>=10.0.0`** — `pip install "pillow>=10.0.0"`
 - **`pydantic>=2.0.0`** — `pip install "pydantic>=2.0.0"`
 - **`numpy>=1.26.0`** — `pip install "numpy>=1.26.0"`
@@ -68,11 +105,6 @@ Individual packages:
 - **Health check**: `powershell -ExecutionPolicy Bypass -File .\RADK\scripts\doctor.ps1 -Plugin all`
 - **Unit & portability tests**: `python -m unittest discover -s .\RADK\tests -p "test_phase*.py" -v`
 - **Moved folder or switched accounts?** `powershell -ExecutionPolicy Bypass -File .\RADK\scripts\repair.ps1`
-- **Local Web Viewer fallback**:
-  ```powershell
-  $env:PYTHONPATH = Join-Path $PWD "RADK\packages"
-  python -m radk_viewer.web_fallback --port 18765
-  ```
 
 ---
 

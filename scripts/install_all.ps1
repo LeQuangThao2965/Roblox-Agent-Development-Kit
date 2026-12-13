@@ -46,20 +46,22 @@ for raw in Path(r'$reqPath').read_text(encoding='utf-8').splitlines():
     line = raw.strip()
     if not line or line.startswith('#'):
         continue
-    if '>=' in line:
-        pkg, min_v = [p.strip() for p in line.split('>=', 1)]
-        try:
-            cur = md.version(pkg)
-            if parse_ver(cur) < parse_ver(min_v):
-                missing.append(line)
-        except md.PackageNotFoundError:
-            missing.append(line)
-    else:
-        pkg = line
-        try:
-            md.version(pkg)
-        except md.PackageNotFoundError:
-            missing.append(line)
+    pkg = re.split(r'[<>=!~]', line, 1)[0].strip()
+    try:
+        cur = parse_ver(md.version(pkg))
+    except md.PackageNotFoundError:
+        missing.append(line)
+        continue
+    ok = True
+    for op, ver_str in re.findall(r'(>=|<=|==|!=|>|<)\s*([0-9]+(?:\.[0-9]+)*)', line):
+        tgt = parse_ver(ver_str)
+        if op == '>=' and not (cur >= tgt): ok = False
+        elif op == '<=' and not (cur <= tgt): ok = False
+        elif op == '>' and not (cur > tgt): ok = False
+        elif op == '<' and not (cur < tgt): ok = False
+        elif op == '==' and not (cur == tgt): ok = False
+    if not ok:
+        missing.append(line)
 
 print('\n'.join(missing))
 "

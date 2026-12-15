@@ -129,11 +129,16 @@ if ($Suite -in @("all", "extras")) {
         Write-Host "[PASS] Installed Plugin ($extra) - $installedDir"
     }
     $refsDir = Join-Path $PluginsRoot "rbx-game-ui-ux\References"
-    $pngCount = (Get-ChildItem -Path $refsDir -Recurse -Filter "*.png" -ErrorAction SilentlyContinue | Measure-Object).Count
-    if (-not (Test-Path (Join-Path $refsDir "INDEX.md")) -or $pngCount -lt 35) {
-        throw "UI Reference library incomplete in ${refsDir}: found $pngCount PNGs (expected >= 35)."
+    $blueprintCount = (Get-ChildItem -Path $refsDir -Recurse -Filter "blueprint_tokens.png" -ErrorAction SilentlyContinue | Measure-Object).Count
+    if (-not (Test-Path (Join-Path $refsDir "INDEX.md")) -or $blueprintCount -lt 7) {
+        throw "UI Reference library incomplete in ${refsDir}: found $blueprintCount blueprint_tokens.png files (expected 7)."
     }
-    Write-Host "[PASS] UI Reference Library - $pngCount PNGs + INDEX.md in $refsDir"
+    $refCount = (Get-ChildItem -Path $refsDir -Recurse -Filter "ref_*.png" -ErrorAction SilentlyContinue | Measure-Object).Count
+    if ($refCount -lt 28) {
+        Write-Host "[WARN] UI Reference Library - 7/7 local blueprints ready, $refCount/28 remote DevForum refs downloaded (offline/partial network)."
+    } else {
+        Write-Host "[PASS] UI Reference Library - $blueprintCount blueprints + $refCount remote refs + INDEX.md in $refsDir"
+    }
 }
 
 Write-Host "[AI-Tools] Setup complete."

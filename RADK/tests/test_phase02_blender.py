@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import sys
+import subprocess
 import unittest
+from unittest.mock import MagicMock, patch
 from pathlib import Path
 
 RADK_ROOT = Path(__file__).resolve().parent.parent
@@ -15,6 +17,46 @@ from radk_blender import blender_runner, glb_verifier, mcp_server, studio_import
 
 
 class TestPhase02(unittest.TestCase):
+    def _stage(self, started, stall):
+        calls = []
+
+        def launch(cmd, **kwargs):
+            env = kwargs["env"]
+            child = MagicMock(returncode=0)
+            child.__enter__.return_value = child
+            calls.append(child)
+
+            def communicate(timeout=None):
+                if started:
+                    Path(env["RADK_STAGE_STARTED"]).touch()
+                if timeout is not None and (stall or len(calls) == 1):
+                    raise subprocess.TimeoutExpired(cmd, timeout)
+                Path(env["RADK_STAGE_RESULT"]).write_text('{"ok": true}')
+                return "RADK_JSON_START{Blender quit}RADK_JSON_END", ""
+
+            child.communicate.side_effect = communicate
+            return child
+
+        self.launches = calls
+        with patch.object(blender_runner, "find_blender_bin", return_value=Path("blender")), \
+             patch.object(subprocess, "Popen", side_effect=launch):
+            return blender_runner.run_blender_script(Path("run_stage.py"), ["inspect_fix"])
+
+    def test_retry_only_before_stage_and_ignore_interleaved_logs(self):
+        self.assertEqual(self._stage(False, False), {"ok": True})
+        self.assertEqual(len(self.launches), 2)
+        self.launches[0].kill.assert_called_once()
+
+    def test_no_retry_after_inspection_starts(self):
+        with self.assertRaisesRegex(RuntimeError, "inspection/render"):
+            self._stage(True, True)
+        self.assertEqual(len(self.launches), 1)
+
+    def test_startup_retry_bounded(self):
+        with self.assertRaisesRegex(RuntimeError, "startup"):
+            self._stage(False, True)
+        self.assertEqual(len(self.launches), 2)
+
     def test_validate_radk_blender_plugin(self) -> None:
         res = validate_plugin.validate_plugin(RADK_ROOT / "plugins" / "radk-blender")
         self.assertTrue(res["ok"], f"Validation errors: {res['errors']}")

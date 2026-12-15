@@ -247,7 +247,7 @@ def _download_image(url: str, out_path: Path) -> bool:
     return True
 
 
-def _write_theme_md(theme: dict[str, Any], theme_dir: Path, downloaded: list[str]) -> None:
+def _write_theme_md(theme: dict[str, Any], theme_dir: Path, downloaded: list[tuple[str, str]]) -> None:
     lines = [
         f"# {theme['title']}",
         "",
@@ -265,12 +265,12 @@ def _write_theme_md(theme: dict[str, Any], theme_dir: Path, downloaded: list[str
         "## Visual Reference Files",
         "- `blueprint_tokens.png` — Generated palette & component anatomy board",
     ]
-    for fname, url in zip(downloaded, theme["urls"]):
+    for fname, url in downloaded:
         lines.append(f"- `{fname}` — Source: {url}")
     (theme_dir / "THEME.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def build_all(skip_existing: bool = False) -> dict[str, Any]:
+def build_all(skip_existing: bool = False, offline: bool = False) -> dict[str, Any]:
     REFS_ROOT.mkdir(parents=True, exist_ok=True)
     index_lines = [
         "# Roblox UI/UX Visual Reference Library",
@@ -280,7 +280,14 @@ def build_all(skip_existing: bool = False) -> dict[str, Any]:
         "| Theme Folder | Best For | Files |",
         "| :--- | :--- | :--- |",
     ]
-    summary = {"themes": 0, "blueprints": 0, "downloaded": 0, "skipped": 0, "failed": []}
+    summary: dict[str, Any] = {
+        "themes": 0,
+        "blueprints": 0,
+        "blueprints_ready": 0,
+        "downloaded": 0,
+        "skipped": 0,
+        "failed": [],
+    }
 
     for theme in THEMES:
         tdir = REFS_ROOT / theme["folder"]
@@ -289,37 +296,56 @@ def build_all(skip_existing: bool = False) -> dict[str, Any]:
         if not (skip_existing and bp_path.exists()):
             _render_blueprint_board(theme, bp_path)
             summary["blueprints"] += 1
+        if bp_path.exists():
+            summary["blueprints_ready"] += 1
 
-        downloaded_names: list[str] = []
+        downloaded_items: list[tuple[str, str]] = []
         for idx, url in enumerate(theme["urls"], start=1):
             fname = f"ref_{idx:02d}.png"
             fpath = tdir / fname
             if skip_existing and fpath.exists():
                 summary["skipped"] += 1
-                downloaded_names.append(fname)
+                downloaded_items.append((fname, url))
+                continue
+            if offline:
                 continue
             try:
                 _download_image(url, fpath)
                 summary["downloaded"] += 1
-                downloaded_names.append(fname)
+                downloaded_items.append((fname, url))
             except Exception as exc:
                 summary["failed"].append({"theme": theme["folder"], "file": fname, "error": str(exc)})
 
-        _write_theme_md(theme, tdir, downloaded_names)
+        _write_theme_md(theme, tdir, downloaded_items)
         summary["themes"] += 1
-        index_lines.append(f"| `{theme['folder']}/` | {theme['genres']} | `THEME.md`, `blueprint_tokens.png`, `ref_01.png`..`ref_{len(downloaded_names):02d}.png` |")
+        files_desc = ["`THEME.md`", "`blueprint_tokens.png`"]
+        if downloaded_items:
+            files_desc.extend(f"`{fname}`" for fname, _ in downloaded_items)
+        index_lines.append(f"| `{theme['folder']}/` | {theme['genres']} | {', '.join(files_desc)} |")
 
     (REFS_ROOT / "INDEX.md").write_text("\n".join(index_lines) + "\n", encoding="utf-8")
+    if summary["blueprints_ready"] < len(THEMES):
+        summary["status"] = "failed"
+    elif summary["failed"]:
+        summary["status"] = "ok_partial_downloads"
+    else:
+        summary["status"] = "ok"
     return summary
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build categorized Roblox UI/UX reference library")
     parser.add_argument("--skip-existing", action="store_true")
+    parser.add_argument("--offline", action="store_true", help="Generate local blueprint boards only without downloading")
+    parser.add_argument("--strict-downloads", action="store_true", help="Exit non-zero if any remote reference fails")
     args = parser.parse_args(argv)
-    res = build_all(skip_existing=args.skip_existing)
+    res = build_all(skip_existing=args.skip_existing, offline=args.offline)
     print(json.dumps(res, indent=2))
-    return 0 if not res["failed"] else 1
+    if res["blueprints_ready"] < len(THEMES):
+        return 1
+    if args.strict_downloads and res["failed"]:
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

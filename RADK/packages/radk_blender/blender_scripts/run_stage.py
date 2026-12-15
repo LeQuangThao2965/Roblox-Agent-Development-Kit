@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import time
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -22,12 +24,16 @@ JSON_END = "RADK_JSON_END"
 
 
 def _emit(payload: dict) -> None:
-    print(JSON_START)
-    print(json.dumps(payload))
-    print(JSON_END)
+    data = json.dumps(payload)
+    if result := os.environ.get("RADK_STAGE_RESULT"):
+        Path(result).write_text(data, encoding="utf-8")
+    else:
+        print(f"{JSON_START}\n{data}\n{JSON_END}", flush=True)
 
 
 def main() -> int:
+    if started := os.environ.get("RADK_STAGE_STARTED"):
+        Path(started).touch()
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -66,11 +72,20 @@ def main() -> int:
         return 0
 
     if args.cmd == "inspect_fix":
+        start = time.monotonic()
+        def checkpoint(stage):
+            with (args.out_dir / "inspect.log").open("a", encoding="utf-8") as f:
+                print(f"{os.getpid()} {time.monotonic()-start:.3f}s {stage}", file=f)
+        checkpoint("open")
         bpy.ops.wm.open_mainfile(filepath=str(args.blend))
+        checkpoint("inspect")
         qa = inspect_and_fix(max_tris=args.max_tris)
+        checkpoint("save")
         fixed_blend = args.out_dir / f"{args.asset_name}_fixed.blend"
         bpy.ops.wm.save_as_mainfile(filepath=str(fixed_blend))
+        checkpoint("render")
         renders = render_four_angles(args.out_dir / "renders", args.render_prefix, resolution=args.resolution)
+        checkpoint("rendered")
         exports = export_roblox_bundle(args.out_dir / "exports", args.asset_name) if args.export else {}
         _emit({
             "ok": qa["passed"],

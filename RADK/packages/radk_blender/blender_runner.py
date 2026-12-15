@@ -6,6 +6,8 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -61,14 +63,43 @@ def run_blender_script(
         cmd.append("--factory-startup")
     cmd.extend(["--python-exit-code", "1", "--python", str(script_path.resolve()), "--", *(script_args or [])])
 
-    proc = subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=timeout,
-    )
+    # Keep Blender off the MCP stdio transport. Native renderer logs can
+    # interleave even with a flushed Python print on Windows.
+    with tempfile.TemporaryDirectory(prefix="radk-stage-") as tmp:
+        result = Path(tmp) / "result.json"
+        started = Path(tmp) / "started"
+        deadline = time.monotonic() + timeout
+        # A stalled native launch must not consume the entire stage budget.
+        # Only our inspect stage emits the handshake before touching the asset.
+        retry = (script_path.name == "run_stage.py" and script_args
+                 and script_args[0] == "inspect_fix" and timeout >= 90)
+        for attempt in range(2):
+            with subprocess.Popen(
+                cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                env={**os.environ, "RADK_STAGE_RESULT": str(result),
+                     "RADK_STAGE_STARTED": str(started)},
+            ) as child:
+                watch = retry and attempt == 0
+                try:
+                    try:
+                        stdout, stderr = child.communicate(
+                            timeout=35 if watch else deadline - time.monotonic())
+                    except subprocess.TimeoutExpired:
+                        if not watch or not started.exists():
+                            raise
+                        stdout, stderr = child.communicate(timeout=deadline - time.monotonic())
+                except subprocess.TimeoutExpired as exc:
+                    child.kill()
+                    child.communicate()
+                    if watch and not started.exists():
+                        continue
+                    phase = "inspection/render" if started.exists() else "startup"
+                    raise RuntimeError(f"Blender timed out during {phase} ({timeout}s budget)") from exc
+                proc = subprocess.CompletedProcess(cmd, child.returncode, stdout, stderr)
+                break
+        if proc.returncode == 0 and result.is_file():
+            return json.loads(result.read_text(encoding="utf-8"))
     if proc.returncode != 0:
         tail = (proc.stderr or proc.stdout or "")[-1500:]
         raise RuntimeError(f"Blender exited with code {proc.returncode}: {tail}")

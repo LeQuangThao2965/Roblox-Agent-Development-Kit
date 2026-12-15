@@ -1,0 +1,12 @@
+{
+  "name": "rbx-animation",
+  "displayName": "Roblox Animation & Procedural Motion",
+  "version": "0.1.0",
+  "description": "General-purpose Roblox animation pipeline: reference-first mocap/sprite-sheet planning, expressive R6/R15 keyframe pacing, and runtime procedural motion.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Design a keyframe sprite sheet in chat and build an expressive R6/R15 walk or emote KeyframeSequence",
+    "Create a snappy directional dash or combat KeyframeSequence with CubicV2 easing and R6 smear offsets",
+    "Layer PreSimulation procedural banking, breathing, or hitstop/FOV juice onto my character rig"
+  ]
+}

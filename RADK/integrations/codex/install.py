@@ -47,7 +47,7 @@ def install(root: Path = ROOT) -> int:
     target = root / ".agents" / "skills"
     skill_sources: list[Path] = [root / "plugins" / plugin for plugin in PLUGINS]
     sibling_plugins = root.parent / "plugins"
-    for extra in ("rbx-combat-animation", "rbx-game-ui-ux"):
+    for extra in ("rbx-animation", "rbx-game-ui-ux"):
         extra_dir = sibling_plugins / extra
         if extra_dir.is_dir():
             skill_sources.append(extra_dir)

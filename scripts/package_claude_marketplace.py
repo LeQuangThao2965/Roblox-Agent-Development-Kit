@@ -61,7 +61,7 @@ def main() -> None:
     }]
 
     extras = (
-        ("rbx-combat-animation", "Battlegrounds keyframe pacing, R6/R15 smear offsets, directional dash springs, hitstop, and camera juice."),
+        ("rbx-animation", "Reference-first mocap/sprite-sheet planning, expressive R6/R15 keyframe pacing, and runtime procedural motion."),
         ("rbx-game-ui-ux", "Responsive 1920x1080 ScreenGui HUDs, child-UIScale tactile feedback, and 7-theme visual reference library."),
     )
     for extra_name, desc in extras:

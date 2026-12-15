@@ -52,7 +52,7 @@ def install_opencode(scope: str = "global", target_dir: Path | None = None, dry_
         RADK_ROOT / "plugins" / "radk-core",
         RADK_ROOT / "plugins" / "radk-blender",
         RADK_ROOT / "plugins" / "radk-viewer",
-        WORKSPACE_ROOT / "plugins" / "rbx-combat-animation",
+        WORKSPACE_ROOT / "plugins" / "rbx-animation",
         WORKSPACE_ROOT / "plugins" / "rbx-game-ui-ux",
     ]
 

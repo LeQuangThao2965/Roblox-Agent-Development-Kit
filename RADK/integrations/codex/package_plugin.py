@@ -60,7 +60,7 @@ def main() -> None:
 
     sibling_plugins = ROOT.parent / "plugins"
     extras = (
-        ("rbx-combat-animation", "Roblox Combat & Procedural Animation", "Battlegrounds keyframe pacing, R6/R15 smear offsets, directional dash springs, hitstop, and camera juice."),
+        ("rbx-animation", "Roblox Animation & Procedural Motion", "Reference-first mocap/sprite-sheet planning, expressive R6/R15 keyframe pacing, and runtime procedural motion."),
         ("rbx-game-ui-ux", "Roblox Game UI & UX", "Responsive 1920x1080 ScreenGui HUDs, child-UIScale tactile feedback, and 7-theme visual reference library."),
     )
     for extra_name, display_name, desc in extras:

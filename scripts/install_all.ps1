@@ -85,7 +85,7 @@ $pluginDirs = @(
     (Join-Path $RadkRoot "plugins\radk-core"),
     (Join-Path $RadkRoot "plugins\radk-blender"),
     (Join-Path $RadkRoot "plugins\radk-viewer"),
-    (Join-Path $WorkspaceRoot "plugins\rbx-combat-animation"),
+    (Join-Path $WorkspaceRoot "plugins\rbx-animation"),
     (Join-Path $WorkspaceRoot "plugins\rbx-game-ui-ux")
 )
 $seenNames = @{}
@@ -122,7 +122,7 @@ if ($Suite -in @("all", "radk")) {
 
 if ($Suite -in @("all", "extras")) {
     $validator = Join-Path $RadkRoot "core\validate_plugin.py"
-    foreach ($extra in @("rbx-combat-animation", "rbx-game-ui-ux")) {
+    foreach ($extra in @("rbx-animation", "rbx-game-ui-ux")) {
         $installedDir = Join-Path $PluginsRoot $extra
         & $PythonExe @pyArgs $validator $installedDir | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "Installed plugin validation failed for $installedDir" }

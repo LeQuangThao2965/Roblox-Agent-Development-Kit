@@ -7,7 +7,7 @@ Portable 5-plugin toolkit for AI-assisted Roblox development across **Antigravit
 | **`radk-core`** | Isolated real-input Roblox Studio playtests, concurrency locks, bounded console logs, and evidence storage. |
 | **`radk-blender`** | Headless Blender 5.x `bpy`/`bmesh` modeling, 4-angle QA, auto-fix, GLB/FBX export, and **Edit-Mode 2012 Blocky Avatar scale check**. |
 | **`radk-viewer`** | Interactive Three.js GLB viewer, Reference vs 3D / Before vs After comparisons, and playtest reports (MCP App + Web fallback). |
-| **`rbx-combat-animation`** | Battlegrounds 4-phase keyframe pacing (`CubicV2`), R6 smear offsets / R15 whip-chains, `PreSimulation` `joint.Transform` springs, hitstop, and FOV juice. |
+| **`rbx-animation`** | General-purpose Roblox animation pipeline: mocap/sprite-sheet reference-first workflow (in-chat visual preview on image-capable hosts; timing-table fallback on OpenCode), R6/R15 keyframe pacing (`CubicV2`), and `PreSimulation` procedural motion. |
 | **`rbx-game-ui-ux`** | `1920x1080` + `UIScale` HUDs, `PreferredInput` prompts, child-`UIScale` tactile motion, ghost-damage bars, `CanvasGroup` modals, and **7-theme local `References/` library**. |
 
 ---
@@ -16,7 +16,7 @@ Portable 5-plugin toolkit for AI-assisted Roblox development across **Antigravit
 
 After cloning this repo, open the folder in **Antigravity**, **Codex**, **Claude Code**, or **OpenCode** and paste:
 
-> Check Python 3.11+ and Blender 5.x+, install `RADK\requirements.txt` (`mcp>=1.20.0,<2`), and populate the 35 UI reference images (`plugins\rbx-game-ui-ux\scripts\build_ui_references.py --skip-existing`). Then install these as **native plugins/skills + live MCP servers for the exact AI app you are running in** (Antigravity: `.\scripts\install_all.ps1`; Codex: `package_plugin.py` + `codex plugin marketplace add` + `codex plugin add` for `radk`, `rbx-combat-animation`, `rbx-game-ui-ux`; Claude Code: `package_claude_marketplace.py` + `claude plugin marketplace add` + `claude plugin install`; OpenCode: `install_opencode.py --scope global`), avoid duplicate installs, and verify that both skills and MCP servers are active.
+> Check Python 3.11+ and Blender 5.x+, install `RADK\requirements.txt` (`mcp>=1.20.0,<2`), and populate the 35 UI reference images (`plugins\rbx-game-ui-ux\scripts\build_ui_references.py --skip-existing`). Then install these as **native plugins/skills + live MCP servers for the exact AI app you are running in** (Antigravity: `.\scripts\install_all.ps1`; Codex: `package_plugin.py` + `codex plugin marketplace add` + `codex plugin add` for `radk`, `rbx-animation`, `rbx-game-ui-ux`; Claude Code: `package_claude_marketplace.py` + `claude plugin marketplace add` + `claude plugin install`; OpenCode: `install_opencode.py --scope global`), avoid duplicate installs, and verify that both skills and MCP servers are active.
 
 ---
 
@@ -32,33 +32,33 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_all.ps1
 Installs all 5 native Antigravity plugins into `%USERPROFILE%\.gemini\config\plugins\`, populates the 35 UI reference PNGs, verifies `mcp>=1.20.0,<2` without duplicate installs, and runs `doctor`.
 *(Optional flags: `-Suite radk`, `-Suite extras`, `-SkipPip`, `-SkipCodex`.)*
 
-### 2. OpenAI Codex (3 Native Plugins in Settings -> Plugins + 13 Skills + 2 MCPs)
+### 2. OpenAI Codex (3 Native Plugins in Settings -> Plugins + 14 Skills + 2 MCPs)
 First ensure Python 3.11+ and `RADK\requirements.txt` are installed (or run `.\scripts\install_all.ps1 -SkipCodex`), then build the local Codex marketplace and install all 3 plugins:
 
 ```powershell
 python .\RADK\integrations\codex\package_plugin.py
 codex plugin marketplace add .\RADK\integrations\codex\.local-marketplace
 codex plugin add radk@radk-local
-codex plugin add rbx-combat-animation@radk-local
+codex plugin add rbx-animation@radk-local
 codex plugin add rbx-game-ui-ux@radk-local
 ```
 
 Reopen Codex if the **Settings -> Plugins** tab still shows the previous catalog.
 *(Fallback for project-only skills/MCP without the Plugins tab: `python .\RADK\integrations\codex\install.py`.)*
 
-### 3. Claude Code (3 Native Plugins + 13 Skills + 6 Agents + 2 MCPs)
+### 3. Claude Code (3 Native Plugins + 14 Skills + 6 Agents + 2 MCPs)
 Build the local Claude Code marketplace and install all 3 plugins:
 
 ```powershell
 python .\scripts\package_claude_marketplace.py
 claude plugin marketplace add ./integrations/claude/.local-marketplace
 claude plugin install radk@radk-local
-claude plugin install rbx-combat-animation@radk-local
+claude plugin install rbx-animation@radk-local
 claude plugin install rbx-game-ui-ux@radk-local
 ```
 
-### 4. OpenCode (13 Native Skills + 2 Local MCPs)
-Merge `radk-blender-mcp` and `radk-viewer-mcp` into `opencode.json` and install all 13 skills (plus `References/`):
+### 4. OpenCode (14 Native Skills + 2 Local MCPs)
+Merge `radk-blender-mcp` and `radk-viewer-mcp` into `opencode.json` and install all 14 skills (plus `References/`):
 
 ```powershell
 python .\scripts\install_opencode.py --scope global

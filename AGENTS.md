@@ -32,7 +32,7 @@ Read `rules/AGENTS.md` and the needed `skills/<name>/SKILL.md` under each plugin
 | `RADK/plugins/radk-core` | Studio sessions, locks, gameplay, evidence | `radk-studio-ops`, `radk-playtest`, `radk-evidence` |
 | `RADK/plugins/radk-blender` | References, modeling, QA, export, scale | `radk-blender-art-direction`, `radk-blender-modeling`, `radk-blender-qa`, `radk-blender-art-review`, `radk-blender-export` |
 | `RADK/plugins/radk-viewer` | GLB preview, comparisons, playtest reports | `radk-viewer-evidence` |
-| `plugins/rbx-combat-animation` | Keyframe pacing and procedural motion | `rbx-keyframe-combat-pacing`, `rbx-procedural-motion-juice` |
+| `plugins/rbx-animation` | Reference-first animation, keyframe pacing, procedural motion | `rbx-animation-reference-workflow`, `rbx-keyframe-pacing`, `rbx-procedural-motion-juice` |
 | `plugins/rbx-game-ui-ux` | HUD layout, input prompts, tactile UI | `rbx-hud-layout-systems`, `rbx-ui-motion-feedback` |
 
 ### When Installed Successfully but AI Cannot Use Plugins
@@ -85,7 +85,7 @@ Read `rules/AGENTS.md` and the needed `skills/<name>/SKILL.md` under each plugin
 
 ## 8. HUD, Animation & Plugin Warnings
 
-- Follow `rbx-game-ui-ux` and `rbx-combat-animation` rules (`rules/AGENTS.md`). Always inspect `plugins/rbx-game-ui-ux/References/INDEX.md` first for UI themes.
+- Follow `rbx-game-ui-ux` and `rbx-animation` rules (`rules/AGENTS.md`). Always inspect `plugins/rbx-game-ui-ux/References/INDEX.md` first for UI themes.
 - **Infinite yield on persistent HUDs**: Compare `StarterGui` vs live `PlayerGui`, clone order, `ResetOnSpawn`, and child names/classes. Connect `DescendantAdded` first and run a non-yielding init check; clean old listeners on HUD replacement. Test early join, late join, missing nodes, hold/release, and respawn.
 - **Spurious `ContentId` warnings (e.g., `203785492`)**: Search `Source` and asset properties, match actual asset type against caller, and toggle individual plugins on a blank place to isolate account-level plugin noise before touching game audio or disabling Rojo.
 

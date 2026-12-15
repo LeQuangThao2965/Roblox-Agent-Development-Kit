@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("all", "rbx-combat-animation", "rbx-game-ui-ux")]
+    [ValidateSet("all", "rbx-animation", "rbx-game-ui-ux")]
     [string]$Plugin = "all",
     [string]$PluginsRoot = (Join-Path $env:USERPROFILE ".gemini\config\plugins"),
     [string]$PythonExe = "python"
@@ -15,7 +15,7 @@ if (-not (Test-Path $PluginsRoot)) {
     New-Item -ItemType Directory -Path $PluginsRoot -Force | Out-Null
 }
 
-$Targets = if ($Plugin -eq "all") { @("rbx-combat-animation", "rbx-game-ui-ux") } else { @($Plugin) }
+$Targets = if ($Plugin -eq "all") { @("rbx-animation", "rbx-game-ui-ux") } else { @($Plugin) }
 
 foreach ($name in $Targets) {
     $PluginSource = Join-Path $WorkspaceRoot "plugins\$name"

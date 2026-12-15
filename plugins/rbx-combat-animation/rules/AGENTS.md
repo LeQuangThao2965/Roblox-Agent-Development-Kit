@@ -1,6 +1,0 @@
-# Roblox Combat & Procedural Animation Rules
-
-- **Lock Rig Choice Explicitly**: Use **R6** for cartoonish/battlegrounds detached-limb snap (allowing `0.35-0.85` stud `Pose.CFrame` translation smear offsets), or **R15** for articulated cinematic chains (`<= 0.08` stud translation, staggered `0.02-0.04s` whip lag across `UpperTorso -> UpperArm -> LowerArm -> Hand`).
-- **No Uniform Linear Combat**: Never use uniform keyframe spacing, `Enum.PoseEasingStyle.Linear` for main strikes, or deprecated `Enum.PoseEasingStyle.Cubic`. Always use asymmetric 4-phase pacing (`Anticipation -> 1-3 frame Snap/Overshoot -> Impact Settle -> Overlapping Recovery`) with `Enum.PoseEasingStyle.CubicV2`.
-- **Safe One-Shot Playback**: Always set `track.Looped = false` before `track:Play()` on skills/dashes, use `Enum.AnimationPriority.Action`–`Action4`, and enforce a cleanup/timeout `track:Stop(fadeTime)`.
-- **Layer Procedural Motion in `PreSimulation`**: Apply runtime tilt, banking, and recoil inside `RunService.PreSimulation` (checking `not animator.EvaluationThrottled`) by multiplying `joint.Transform = proceduralCFrame * joint.Transform`. Support both `AnimationConstraint` and `Motor6D`; never overwrite `C0`/`C1` or `HumanoidRootPart.CFrame` per frame.

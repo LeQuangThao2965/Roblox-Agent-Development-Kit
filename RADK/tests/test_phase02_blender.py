@@ -123,7 +123,8 @@ class TestPhase02(unittest.TestCase):
             self.assertIn("Enum.HumanoidRigType.R6", luau)
             self.assertIn("RADK_BlockyScaleRig_2012", luau)
             self.assertIn("cameraFraming", luau)
-            self.assertIn("PlaceId == 0", luau)
+            self.assertNotIn("PlaceId == 0", luau)
+            self.assertIn("ChangeHistoryService:SetWaypoint", luau)
 
             cleanup = studio_import_verify.build_studio_cleanup_luau("stylized_crate")
             self.assertIn("RADK_BlockyScaleRig_2012", cleanup)

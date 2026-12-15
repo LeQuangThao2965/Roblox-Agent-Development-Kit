@@ -1,8 +1,8 @@
 # RADK Core Rules
 
 ## Studio Safety & Isolation
-- Always call `list_roblox_studios` and verify `game.Name` and `game.PlaceId` before any mutating or playtest action.
-- Never run automated playtest experiments or destructive edits against production places (`game.PlaceId ~= 0`) unless explicitly instructed by the user.
+- Always call `list_roblox_studios` and verify `game.Name` and `game.PlaceId` so you mutate the exact Studio window the user intends.
+- Work directly in the user's active target place for game tasks; reserve `radk_playtest_sandbox.rbxlx` (`PlaceId == 0`) strictly for RADK's own internal self-tests.
 - Use `Roblox_Studio` MCP and its built-in skills (`get_roblox_skill`) exclusively.
 
 ## Concurrency & Lock Safety

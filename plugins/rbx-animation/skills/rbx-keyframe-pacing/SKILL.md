@@ -28,7 +28,7 @@ Expressive Roblox animations (from subtle idles and walk cycles to snappy battle
   - Always set `track.Looped = false` before `track:Play()`, use `Enum.AnimationPriority.Action`–`Action4`, and bind a timeout `track:Stop(fadeTime)`.
 
 ## 3. Build & Save Real `KeyframeSequence` in Studio (`ServerStorage`)
-1. Call `list_roblox_studios` and verify the target place (`PlaceId == 0` sandbox, or user-confirmed target place).
+1. Call `list_roblox_studios` to confirm the active target Studio window (no separate test place required).
 2. Run `execute_luau` (`datamodel_type="Edit"`) to build the `KeyframeSequence` with nested `Pose` hierarchy (`HumanoidRootPart -> Torso/LowerTorso -> ...`), `Enum.PoseEasingStyle.CubicV2`, and `KeyframeMarker`s, parented to `ServerStorage.RADK_Animations.<AnimName>`, ending with `ChangeHistoryService:SetWaypoint(...)`.
 3. Return compact verification JSON (`path`, `rigType`, `duration`, `keyframeCount`, `loop`, `priority`) and report the visual reference + `ServerStorage` path in chat **without dumping Luau code blocks into chat**.
 

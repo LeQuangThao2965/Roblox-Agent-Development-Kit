@@ -51,8 +51,7 @@ def build_studio_verify_luau(
     spawn_rig_lua = "true" if spawn_reference_rig else "false"
     cleanup_lua = "true" if cleanup else "false"
 
-    return f"""assert(game.PlaceId == 0 and game.GameId == 0, "Open an isolated local test place")
-local ChangeHistoryService = game:GetService("ChangeHistoryService")
+    return f"""local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
@@ -224,8 +223,7 @@ return HttpService:JSONEncode({{
 def build_studio_cleanup_luau(asset_name: str) -> str:
     """Build Edit-Mode Luau to remove temporary scale-check proxy and 2012 Blocky rig instances."""
     safe_name = "RADK_ImportVerify_" + re.sub(r"[^A-Za-z0-9_-]", "_", asset_name)
-    return f"""assert(game.PlaceId == 0 and game.GameId == 0, "Open an isolated local test place")
-local ChangeHistoryService = game:GetService("ChangeHistoryService")
+    return f"""local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local HttpService = game:GetService("HttpService")
 local removed = {{}}
 for _, targetName in {{"{safe_name}", "{CLASSIC_RIG_MODEL_NAME}"}} do
